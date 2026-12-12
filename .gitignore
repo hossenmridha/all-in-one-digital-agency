@@ -1,0 +1,13 @@
+# Secrets — never commit
+API.txt
+.env
+.env.local
+.env*.local
+
+# Dependencies / build
+node_modules/
+.vercel/
+
+# OS / editor junk
+Thumbs.db
+.DS_Store

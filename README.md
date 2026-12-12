@@ -52,6 +52,28 @@ All pages are generated from a single source of truth:
 node tools/site.mjs     # regenerate all pages, css, js, sitemap
 python tools/og-image.py  # regenerate the social share image
 node tools/check-links.mjs  # verify no broken internal links
+node tools/test-telegram.mjs  # test the Telegram form notification end-to-end
 ```
 
 Edit content in `tools/site.mjs` (SERVICES data, page bodies), re-run the generator, then commit both the source and the generated HTML.
+
+## Contact form → Telegram notification
+
+`contact.html` submits to the Vercel serverless function `api/contact.js`,
+which sends an instant Telegram notification with the client's brief.
+
+Setup (one time, in Vercel dashboard → Project → Settings → Environment Variables):
+
+| Name | Value |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | bot token from @BotFather (stored locally in `API.txt`) |
+| `TELEGRAM_CHAT_ID` | your Telegram numeric chat id (stored locally in `API.txt`) |
+
+Add both for **Production, Preview and Development**, then redeploy.
+`API.txt` is git-ignored — the token never reaches the public repository.
+
+Flow: form submit → `/api/contact` → Telegram message to your chat.
+If the API is unreachable, the form automatically falls back to the old
+email-app (mailto) flow, so no lead is ever lost. Includes honeypot
+spam trap, per-IP rate limiting and input validation.
+

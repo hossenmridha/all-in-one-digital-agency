@@ -595,7 +595,7 @@ const JS = `
     updateScore();
   }
 
-  /* contact form (opens email app with brief pre-filled) */
+  /* contact form — sends to /api/contact (Telegram notification), falls back to email app */
   var form=$('#cForm');
   if(form){
     $$('#svcChips .chip').forEach(function(ch){ ch.addEventListener('click',function(){ ch.classList.toggle('on'); }); });
@@ -603,16 +603,49 @@ const JS = `
       var svcs=[]; $$('#svcChips .chip.on').forEach(function(c){ svcs.push(c.textContent); });
       return 'Name: '+($('#fName').value||'—')+'\\nBusiness/Website: '+($('#fBiz').value||'—')+'\\nEmail: '+($('#fEmail').value||'—')+'\\nServices needed: '+(svcs.join(', ')||'—')+'\\n90-day goal: '+($('#fGoal').value||'—');
     }
-    form.addEventListener('submit',function(e){
-      e.preventDefault();
+    var submitting=false;
+    function mailtoFallback(){
       var subject='Project Brief — '+($('#fBiz').value||$('#fName').value||'New Project');
       var body='Hi All In One Digital Agency,\\n\\nHere is my project brief:\\n\\n'+briefText()+'\\n\\nPlease reply with a free audit and next steps.';
       var url='mailto:info@allinonedigitalagency.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
       var fb=$('#mailFallback'), fl=$('#mailFallbackLink');
       if(fl) fl.href=url;
       if(fb) fb.hidden=false;
-      $('#formNote').textContent='Opening your email app with your brief pre-filled — just press send there. If it does not open, use the link below.';
+      $('#formNote').textContent='Could not send automatically — opening your email app with the brief pre-filled instead. Just press send there.';
       if(fl) fl.click();
+    }
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(submitting) return;
+      var btn=form.querySelector('button[type="submit"]');
+      var svcs=[]; $$('#svcChips .chip.on').forEach(function(c){ svcs.push(c.textContent); });
+      var payload={
+        name:$('#fName').value, business:$('#fBiz').value, email:$('#fEmail').value,
+        services:svcs.join(', '), goal:$('#fGoal').value,
+        company:$('#fCompany')?$('#fCompany').value:'',
+        source:document.title||'Contact form'
+      };
+      submitting=true;
+      if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
+      var ctrl=window.AbortController?new AbortController():null;
+      var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },10000);
+      fetch('api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(res){
+          clearTimeout(to);
+          if(res&&res.ok){
+            var safeName=String(payload.name||'').replace(/[<>&"]/g,'').slice(0,60);
+            form.innerHTML='<div style="text-align:center;padding:34px 10px"><div style="font-size:54px;line-height:1">✅</div><h3 style="font-size:26px;color:#fff;margin:16px 0 10px">Message received!</h3><p style="color:var(--dark-muted);max-width:420px;margin:0 auto">Thank you, '+safeName+' — your brief is in. We reply within 1 business day.</p><a class="btn btn-wa" style="margin-top:24px" href="https://wa.me/8801850573034?text=Hello%20All%20In%20One%20Digital%20Agency" target="_blank" rel="noopener">Continue on WhatsApp <span class="arr">→</span></a></div>';
+          } else {
+            mailtoFallback();
+          }
+        })
+        .catch(function(){ clearTimeout(to); mailtoFallback(); })
+        .finally(function(){
+          submitting=false;
+          var newBtn=form.querySelector('button[type="submit"]');
+          if(newBtn){ newBtn.disabled=false; newBtn.innerHTML='Send My Project Brief <span class="arr">→</span>'; }
+        });
     });
     var copyBtn=$('#copyBrief');
     if(copyBtn) copyBtn.addEventListener('click',function(){
@@ -1779,6 +1812,7 @@ pages['contact.html'] = {
         </div>
         <label for="fGoal">Your 90-day goal</label>
         <textarea id="fGoal" name="Goal" placeholder="e.g. Double our organic leads and rebuild the website before our launch…"></textarea>
+        <input type="text" name="company" id="fCompany" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0" />
         <button class="btn btn-fire" type="submit" style="width:100%;justify-content:center">Send My Project Brief <span class="arr">→</span></button>
         <button class="btn" type="button" id="copyBrief" style="width:100%;justify-content:center;margin-top:10px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff">Copy My Brief Instead</button>
         <p class="form-note" id="formNote">Submitting opens your email app with the brief pre-filled to ${EMAIL} — nothing is sent until you press send there.</p>
