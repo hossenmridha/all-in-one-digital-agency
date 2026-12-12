@@ -32,18 +32,22 @@
     });
   }
 
-  /* active nav */
-  var here=location.pathname.split('/').pop()||'index.html';
-  $$('.nav-links a').forEach(function(a){
-    var href=a.getAttribute('href');
-    if(href&&href.indexOf('.html')>-1){
-      var target=href.split('/').pop();
-      var item=a.closest('.nav-item');
-      if(target===here){ a.classList.add('active'); if(item) item.classList.add('active'); }
-      else if(here!=='index.html'&&item&&item.classList.contains('has-drop')&&item.querySelector('.drop a[href="'+here+'"]')){
-        a.classList.add('active');
-      }
+  /* active nav (works with clean URLs and .html links) */
+  function navTarget(href){
+    var segs=String(href||'').split('?')[0].split('/').filter(Boolean);
+    var last=segs.length?segs[segs.length-1]:'';
+    return last.replace(/.html$/,'');
+  }
+  var psegs=location.pathname.split('/').filter(Boolean);
+  var here=psegs.length?psegs[psegs.length-1].replace(/.html$/,''):'';
+  $$('.nav-links > .nav-item').forEach(function(item){
+    var a=item.querySelector('a'); if(!a) return;
+    var on=navTarget(a.getAttribute('href'))===here;
+    if(!on&&item.classList.contains('has-drop')){
+      var dropHit=$$('.drop a',item).filter(function(x){return navTarget(x.getAttribute('href'))===here});
+      if(dropHit.length) on=true;
     }
+    if(on) a.classList.add('active');
   });
 
   /* marquee — JS-driven so it slides even when the OS disables CSS animations */

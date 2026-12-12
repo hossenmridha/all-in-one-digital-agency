@@ -25,7 +25,8 @@ Professional multi-page static website. Live: **https://allinonedigitalagency.co
 ├── contact.html                Contact + free audit brief form
 ├── growth-check.html           Interactive 60-second growth score tool
 ├── 404.html                    Branded not-found page
-├── sitemap.xml                 SEO sitemap (all 19 indexable pages)
+├── vercel.json                 cleanUrls — serves /google-ads for google-ads.html
+├── sitemap.xml                 SEO sitemap (19 clean URLs, www domain)
 ├── robots.txt
 └── assets/
     ├── css/style.css           Full design system (~31 KB)
@@ -38,6 +39,7 @@ Professional multi-page static website. Live: **https://allinonedigitalagency.co
 ## Features
 
 - **Multi-page architecture** — every service has its own real URL (best for SEO)
+- **Clean URLs** — `vercel.json` `cleanUrls` serves `/google-ads` (no `.html` in links, canonicals or sitemap); old `.html` links 308-redirect automatically
 - **Full SEO on every page** — unique title, meta description, canonical, Open Graph + Twitter cards, JSON-LD schema (ProfessionalService / Service / FAQPage / Review)
 - **Marquee that always slides** — driven by JS so OS "reduce motion" settings can't freeze it
 - **Interactive tools** — growth score checker, pricing toggle, reviews slider, accordion services

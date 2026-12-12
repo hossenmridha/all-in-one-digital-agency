@@ -5,7 +5,7 @@
    ============================================================ */
 import { writeFileSync, mkdirSync } from 'fs';
 
-const DOMAIN = 'https://allinonedigitalagency.com';
+const DOMAIN = 'https://www.allinonedigitalagency.com';
 const PHONE = '+880 1850-573034';
 const PHONE_RAW = '+8801850573034';
 const EMAIL = 'info@allinonedigitalagency.com';
@@ -474,18 +474,22 @@ const JS = `
     });
   }
 
-  /* active nav */
-  var here=location.pathname.split('/').pop()||'index.html';
-  $$('.nav-links a').forEach(function(a){
-    var href=a.getAttribute('href');
-    if(href&&href.indexOf('.html')>-1){
-      var target=href.split('/').pop();
-      var item=a.closest('.nav-item');
-      if(target===here){ a.classList.add('active'); if(item) item.classList.add('active'); }
-      else if(here!=='index.html'&&item&&item.classList.contains('has-drop')&&item.querySelector('.drop a[href="'+here+'"]')){
-        a.classList.add('active');
-      }
+  /* active nav (works with clean URLs and .html links) */
+  function navTarget(href){
+    var segs=String(href||'').split('?')[0].split('/').filter(Boolean);
+    var last=segs.length?segs[segs.length-1]:'';
+    return last.replace(/\.html$/,'');
+  }
+  var psegs=location.pathname.split('/').filter(Boolean);
+  var here=psegs.length?psegs[psegs.length-1].replace(/\.html$/,''):'';
+  $$('.nav-links > .nav-item').forEach(function(item){
+    var a=item.querySelector('a'); if(!a) return;
+    var on=navTarget(a.getAttribute('href'))===here;
+    if(!on&&item.classList.contains('has-drop')){
+      var dropHit=$$('.drop a',item).filter(function(x){return navTarget(x.getAttribute('href'))===here});
+      if(dropHit.length) on=true;
     }
+    if(on) a.classList.add('active');
   });
 
   /* marquee — JS-driven so it slides even when the OS disables CSS animations */
@@ -659,16 +663,16 @@ const JS = `
 
 /* ============================ DATA ============================ */
 const SVC_DROP = [
-  ['website-development.html','Website Development','FLAGSHIP'],
-  ['google-ads.html','Google Ads Marketing','FLAGSHIP'],
-  ['seo.html','SEO Services',''],
-  ['technical-seo.html','Technical SEO & Audits',''],
-  ['local-ecommerce-seo.html','Local & E-commerce SEO',''],
-  ['ga4-tracking.html','GA4 Tracking & Analytics',''],
-  ['ui-ux-design.html','UI/UX Design',''],
-  ['branding.html','Branding & Graphic Design',''],
-  ['social-media-content.html','Social Media & Content',''],
-  ['ppc.html','PPC & Paid Advertising',''],
+  ['website-development','Website Development','FLAGSHIP'],
+  ['google-ads','Google Ads Marketing','FLAGSHIP'],
+  ['seo','SEO Services',''],
+  ['technical-seo','Technical SEO & Audits',''],
+  ['local-ecommerce-seo','Local & E-commerce SEO',''],
+  ['ga4-tracking','GA4 Tracking & Analytics',''],
+  ['ui-ux-design','UI/UX Design',''],
+  ['branding','Branding & Graphic Design',''],
+  ['social-media-content','Social Media & Content',''],
+  ['ppc','PPC & Paid Advertising',''],
 ];
 
 const SERVICES = {
@@ -1004,7 +1008,8 @@ const ROUTE_ORDER = ['website-development','google-ads','seo','technical-seo','l
 
 /* ============================ LAYOUT ============================ */
 function headBlock(o){
-  const url = DOMAIN + '/' + o.path;
+  const cleanPath = String(o.path).replace(/\.html$/, '');
+  const url = cleanPath ? DOMAIN + '/' + cleanPath : DOMAIN + '/';
   return `<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -1037,23 +1042,23 @@ function header(active){
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <nav class="nav wrap-wide" aria-label="Main">
-    <a class="logo" href="index.html">all<em>in</em>one<sup>&reg;</sup></a>
+    <a class="logo" href="./">all<em>in</em>one<sup>&reg;</sup></a>
     <ul class="nav-links" id="navLinks">
-      ${item('index.html','Home')}
+      ${item('./','Home')}
       <li class="nav-item has-drop">
-        <a href="services.html" aria-haspopup="true">Services <span class="caret">▼</span></a>
+        <a href="services" aria-haspopup="true">Services <span class="caret">▼</span></a>
         <div class="drop drop-wide">
           ${drop}
         </div>
       </li>
-      ${item('pricing.html','Pricing')}
-      ${item('reviews.html','Reviews')}
-      ${item('insights.html','Insights')}
-      ${item('about.html','About')}
-      ${item('contact.html','Contact')}
+      ${item('pricing','Pricing')}
+      ${item('reviews','Reviews')}
+      ${item('insights','Insights')}
+      ${item('about','About')}
+      ${item('contact','Contact')}
     </ul>
     <div class="nav-cta">
-      <a class="btn btn-fire btn-sm" href="contact.html">Start a Project <span class="arr">→</span></a>
+      <a class="btn btn-fire btn-sm" href="contact">Start a Project <span class="arr">→</span></a>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
     </div>
   </nav>
@@ -1066,7 +1071,7 @@ function footer(){
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="logo" href="index.html">all<em>in</em>one<sup style="color:var(--dark-muted);font-size:9px">&reg;</sup></a>
+        <a class="logo" href="./">all<em>in</em>one<sup style="color:var(--dark-muted);font-size:9px">&reg;</sup></a>
         <p style="font-size:14.5px;max-width:320px;margin-top:14px">Your digital growth partner. SEO, web, ads, brand and analytics — intelligently connected, honestly reported.</p>
         <p style="font-size:14.5px;margin-top:12px">${ADDRESS}<br><a href="tel:${PHONE_RAW}">${PHONE}</a><br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
         <p class="mono" style="font-size:11px;letter-spacing:.14em;margin-top:12px">YOUR GROWTH, OUR DIGITAL STRATEGY</p>
@@ -1080,21 +1085,21 @@ function footer(){
       <div>
         <h4>Agency</h4>
         <ul>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="reviews.html">Client Reviews</a></li>
-          <li><a href="insights.html">Insights</a></li>
-          <li><a href="faq.html">FAQ</a></li>
-          <li><a href="growth-check.html">Free Growth Check</a></li>
-          <li><a href="pricing.html">Pricing</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="about">About Us</a></li>
+          <li><a href="reviews">Client Reviews</a></li>
+          <li><a href="insights">Insights</a></li>
+          <li><a href="faq">FAQ</a></li>
+          <li><a href="growth-check">Free Growth Check</a></li>
+          <li><a href="pricing">Pricing</a></li>
+          <li><a href="contact">Contact</a></li>
         </ul>
       </div>
       <div>
         <h4>Get Started</h4>
         <ul>
-          <li><a href="contact.html">Request a Free Audit</a></li>
-          <li><a href="growth-check.html">Run the Growth Check</a></li>
-          <li><a href="pricing.html">See Growth Plans</a></li>
+          <li><a href="contact">Request a Free Audit</a></li>
+          <li><a href="growth-check">Run the Growth Check</a></li>
+          <li><a href="pricing">See Growth Plans</a></li>
           <li><a href="${WA}" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
           <li><a href="tel:${PHONE_RAW}">Call ${PHONE}</a></li>
         </ul>
@@ -1151,12 +1156,12 @@ const ORG_JSONLD = JSON.stringify({'@context':'https://schema.org','@type':'Prof
 
 function ctaBand(title,sub){ return `<section class="sec"><div class="wrap"><div class="cta-band reveal">
   <h2>${title}</h2><p>${sub}</p>
-  <div class="cta-btns"><a class="btn btn-fire" href="contact.html">Request a Free Audit <span class="arr">→</span></a>${waBtn('Chat on WhatsApp')}<a class="btn btn-light" href="growth-check.html">Free Growth Check →</a></div>
+  <div class="cta-btns"><a class="btn btn-fire" href="contact">Request a Free Audit <span class="arr">→</span></a>${waBtn('Chat on WhatsApp')}<a class="btn btn-light" href="growth-check">Free Growth Check →</a></div>
   <p class="cta-meta">${ADDRESS} · ${PHONE} · ${EMAIL.toUpperCase()}</p>
 </div></div></section>`; }
 
 function phCrumbs(parts){
-  return `<p class="crumb"><a href="index.html">Home</a>${parts.map(p => ` / ${p}`).join('')}</p>`;
+  return `<p class="crumb"><a href="./">Home</a>${parts.map(p => ` / ${p}`).join('')}</p>`;
 }
 
 /* ============================ PAGES ============================ */
@@ -1181,9 +1186,9 @@ pages['index.html'] = {
     <h1>Digital experiences that rank, convert and grow<span class="dot">.</span></h1>
     <p class="hero-lead">One growth team for SEO, web, ads, brand &amp; analytics.<br>We build intelligent marketing systems — not disconnected tasks.<hr><span class="soft">Free audit first · Clear weekly reporting · No lock-in jargon</span></p>
     <div class="hero-btns">
-      <a class="btn btn-fire" href="services.html">Explore Services <span class="arr">→</span></a>
+      <a class="btn btn-fire" href="services">Explore Services <span class="arr">→</span></a>
       ${waBtn("Let's Chat")}
-      <a class="btn btn-light" href="growth-check.html">Free Growth Check →</a>
+      <a class="btn btn-light" href="growth-check">Free Growth Check →</a>
     </div>
     <div class="hero-stats">
       <div class="hero-stat"><b><span data-count="150">150</span>%+</b><span>Organic traffic growth<br>in 3 months for a client</span></div>
@@ -1213,14 +1218,14 @@ ${marqueeHTML()}
       <p class="sec-sub">Every service we offer has a dedicated page. These two deliver the quickest measurable impact for most businesses.</p>
     </div>
     <div class="flag-grid">
-      <a class="flag-card web reveal" href="website-development.html">
+      <a class="flag-card web reveal" href="website-development">
         <span class="hl-tag">★ Most Important · Dedicated Page</span>
         <h3>Website Development</h3>
         <p>Custom business websites, Shopify &amp; WooCommerce stores, landing pages, speed optimisation, SEO setup and ongoing care.</p>
         <ul class="flag-list"><li>80+ services across 9 specialisations</li><li>Speed-first builds — Core Web Vitals in the green</li><li>SEO + GA4 wired in from day one</li></ul>
         <span class="go">Open the Website Development page →</span>
       </a>
-      <a class="flag-card ads reveal" href="google-ads.html">
+      <a class="flag-card ads reveal" href="google-ads">
         <span class="hl-tag" style="background:#161616;color:#fff">★ High-Intent Leads · Dedicated Page</span>
         <h3>Google Ads Marketing</h3>
         <p>Search, Shopping, YouTube &amp; Performance Max campaigns managed for return — every click tied to a real enquiry or sale in GA4.</p>
@@ -1229,8 +1234,8 @@ ${marqueeHTML()}
       </a>
     </div>
     <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn btn-dark" href="services.html">View All 10 Service Pages →</a>
-      <a class="btn btn-ghost" href="pricing.html">See Pricing →</a>
+      <a class="btn btn-dark" href="services">View All 10 Service Pages →</a>
+      <a class="btn btn-ghost" href="pricing">See Pricing →</a>
     </div>
   </div>
 </section>
@@ -1249,7 +1254,7 @@ ${marqueeHTML()}
       <div class="mani-side reveal">
         <p>Most businesses do not need five different freelancers pulling in five directions. They need <b>one accountable team</b> where the SEO specialist talks to the developer, the designer talks to the ad manager, and every taka and dollar is tracked to a result.</p>
         <p style="margin-top:14px">That is the whole idea behind our name — <b>All In One</b>.</p>
-        <a class="btn btn-dark btn-sm" href="about.html" style="margin-top:22px">More About Us →</a>
+        <a class="btn btn-dark btn-sm" href="about" style="margin-top:22px">More About Us →</a>
       </div>
     </div>
   </div>
@@ -1315,7 +1320,7 @@ ${marqueeHTML()}
     <div style="color:var(--orange);letter-spacing:4px;font-size:17px">★★★★★</div>
     <p style="font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.35;margin:26px 0 12px">"Their strategic approach to technical SEO transformed our online presence. We saw a 150% increase in organic traffic within just three months."</p>
     <p class="quote-by" style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Xavier Banks — CEO, TechVision Global</p>
-    <p style="margin-top:22px"><a class="btn btn-ghost" href="reviews.html">Read All 8 Client Reviews →</a></p>
+    <p style="margin-top:22px"><a class="btn btn-ghost" href="reviews">Read All 8 Client Reviews →</a></p>
   </div>
 </section>
 
@@ -1324,7 +1329,7 @@ ${marqueeHTML()}
   <div class="wrap">
     <div class="sec-head">
       <div><p class="kicker">Insights — // 008</p><h2>Thinking that keeps you ahead</h2></div>
-      <a class="btn btn-ghost" href="insights.html">All Insights →</a>
+      <a class="btn btn-ghost" href="insights">All Insights →</a>
     </div>
     <div class="insights">
       <article class="insight reveal"><div class="i-body"><span class="i-tag">AI Search · GEO</span><h3>SEO in the AI answer era: get cited, not just ranked</h3><p>Buyers now ask ChatGPT and Google AI before they click. We structure content so your brand becomes the answer.</p></div></article>
@@ -1340,14 +1345,14 @@ ${ctaBand("Let's build your growth system.","Tell us where you want to be in 90 
 /* home services accordion */
 (function(){
   var DATA=[
-    {n:"SEO — Search Engine Optimisation",u:"seo.html",d:"Our flagship growth service. Deep keyword research targeting the exact audience you need, technical fixes, content that ranks, and authority building — reported weekly in plain language.",tags:["Keyword Research","On-Page SEO","Link Building","Content Strategy","Weekly Reporting"]},
-    {n:"Technical SEO & Website Audits",u:"technical-seo.html",d:"A forensic audit of everything holding your rankings back — crawl errors, indexation, site architecture, Core Web Vitals and schema — followed by hands-on fixes, not just a PDF of problems.",tags:["Full Site Audit","Core Web Vitals","Schema Markup","Crawl Optimisation","Speed Fixes"]},
-    {n:"Local & E-commerce SEO",u:"local-ecommerce-seo.html",d:"Own the map and the marketplace. Local SEO that doubles store visits, Google Business Profile optimisation, and Shopify / WooCommerce SEO that turns product pages into your best salespeople.",tags:["Google Business Profile","Local Citations","Shopify SEO","WooCommerce SEO","Review Strategy"]},
-    {n:"Web Design & Development",u:"website-development.html",d:"Powerful, responsive websites that exceed expectations — custom-built, fast and secure, with WordPress optimisation that can cut load times by up to 70%. Designed to convert, engineered to last.",tags:["Custom Websites","WordPress","E-commerce Stores","Landing Pages","Speed Optimisation"]},
-    {n:"UI/UX Design",u:"ui-ux-design.html",d:"Interfaces your customers love to use. We research how your audience actually behaves, then design journeys that feel effortless — and turn more of your traffic into enquiries and sales.",tags:["UX Research","Wireframes & Prototypes","Design Systems","Conversion Design","Usability Testing"]},
-    {n:"PPC & Paid Advertising",u:"ppc.html",d:"Google Ads and paid social campaigns managed for return, not spend. Precise targeting, sharp creative and landing pages built to convert — with every result tracked back to revenue.",tags:["Google Ads","Meta Ads","Remarketing","Landing Pages","ROAS Reporting"]},
-    {n:"Branding & Graphic Design",u:"branding.html",d:"From logo to full identity systems: a brand that looks established from day one and stays consistent across your website, social channels, ads and print.",tags:["Logo & Identity","Brand Guidelines","Social Creatives","Ad Design","Marketing Collateral"]},
-    {n:"Social, Content & Analytics",u:"social-media-content.html",d:"Content and social media that build an audience, plus the measurement layer underneath it all — GA4 tracking and dashboards that show exactly what is working.",tags:["Social Media Management","Content Marketing","GA4 Setup & Tracking","Dashboards","IT Support & Care"]}
+    {n:"SEO — Search Engine Optimisation",u:"seo",d:"Our flagship growth service. Deep keyword research targeting the exact audience you need, technical fixes, content that ranks, and authority building — reported weekly in plain language.",tags:["Keyword Research","On-Page SEO","Link Building","Content Strategy","Weekly Reporting"]},
+    {n:"Technical SEO & Website Audits",u:"technical-seo",d:"A forensic audit of everything holding your rankings back — crawl errors, indexation, site architecture, Core Web Vitals and schema — followed by hands-on fixes, not just a PDF of problems.",tags:["Full Site Audit","Core Web Vitals","Schema Markup","Crawl Optimisation","Speed Fixes"]},
+    {n:"Local & E-commerce SEO",u:"local-ecommerce-seo",d:"Own the map and the marketplace. Local SEO that doubles store visits, Google Business Profile optimisation, and Shopify / WooCommerce SEO that turns product pages into your best salespeople.",tags:["Google Business Profile","Local Citations","Shopify SEO","WooCommerce SEO","Review Strategy"]},
+    {n:"Web Design & Development",u:"website-development",d:"Powerful, responsive websites that exceed expectations — custom-built, fast and secure, with WordPress optimisation that can cut load times by up to 70%. Designed to convert, engineered to last.",tags:["Custom Websites","WordPress","E-commerce Stores","Landing Pages","Speed Optimisation"]},
+    {n:"UI/UX Design",u:"ui-ux-design",d:"Interfaces your customers love to use. We research how your audience actually behaves, then design journeys that feel effortless — and turn more of your traffic into enquiries and sales.",tags:["UX Research","Wireframes & Prototypes","Design Systems","Conversion Design","Usability Testing"]},
+    {n:"PPC & Paid Advertising",u:"ppc",d:"Google Ads and paid social campaigns managed for return, not spend. Precise targeting, sharp creative and landing pages built to convert — with every result tracked back to revenue.",tags:["Google Ads","Meta Ads","Remarketing","Landing Pages","ROAS Reporting"]},
+    {n:"Branding & Graphic Design",u:"branding",d:"From logo to full identity systems: a brand that looks established from day one and stays consistent across your website, social channels, ads and print.",tags:["Logo & Identity","Brand Guidelines","Social Creatives","Ad Design","Marketing Collateral"]},
+    {n:"Social, Content & Analytics",u:"social-media-content",d:"Content and social media that build an audience, plus the measurement layer underneath it all — GA4 tracking and dashboards that show exactly what is working.",tags:["Social Media Management","Content Marketing","GA4 Setup & Tracking","Dashboards","IT Support & Care"]}
   ];
   var list=document.getElementById('svcList'); if(!list) return;
   DATA.forEach(function(s,i){
@@ -1392,8 +1397,8 @@ pages['about.html'] = {
         <p style="color:var(--ink2)">We started with a conviction: great digital work does not need a big-city office — it needs honesty, measurement and craft. From our base in Ranisankail, Thakurgaon, we now serve clients across the United States and international markets, fully remote and timezone-friendly.</p>
         <p style="color:var(--ink2);margin-top:16px">Every engagement starts with a <b>free audit</b> — because if we cannot find real opportunity in your data, we will tell you before you spend a dollar. When we do work together, you get weekly reports in plain language and a team that answers within one business day.</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
-          <a class="btn btn-fire" href="contact.html">Work With Us <span class="arr">→</span></a>
-          <a class="btn btn-ghost" href="reviews.html">Read Client Reviews →</a>
+          <a class="btn btn-fire" href="contact">Work With Us <span class="arr">→</span></a>
+          <a class="btn btn-ghost" href="reviews">Read Client Reviews →</a>
         </div>
       </div>
       <div class="panel">
@@ -1442,11 +1447,11 @@ pages['services.html'] = {
     <p class="sec-sub">Not sure which you need? The free growth check or a quick WhatsApp chat will point you to the right one.</p></div>
     <div class="svc-cards">
       ${SVC_DROP.map(([href,label,tag]) => {
-        const key = href.replace('.html','');
+        const key = href;
         const s = SERVICES[key];
         return `<a class="svc-card reveal" href="${href}">${tag ? '<span class="hl-tag">★ Flagship</span>' : ''}<h3>${s.name}</h3><p>${s.lead.split('.')[0]}.</p><span class="go">Open dedicated page →</span></a>`;
       }).join('\n      ')}
-      <a class="svc-card reveal" href="contact.html"><h3>Not sure what you need?</h3><p>Tell us your goal and budget — we will recommend the right service, even if it is not us.</p><span class="go">Go to Contact Page →</span></a>
+      <a class="svc-card reveal" href="contact"><h3>Not sure what you need?</h3><p>Tell us your goal and budget — we will recommend the right service, even if it is not us.</p><span class="go">Go to Contact Page →</span></a>
     </div>
   </div></section>
 
@@ -1459,20 +1464,20 @@ ROUTE_ORDER.forEach((key, i) => {
   const s = SERVICES[key];
   const relatedCards = s.related.map(rk => {
     const r = SERVICES[rk];
-    return `<a class="svc-card reveal" href="${rk}.html"><h3>${r.name}</h3><p>${r.lead.split('.')[0]}.</p><span class="go">Open page →</span></a>`;
+    return `<a class="svc-card reveal" href="${rk}"><h3>${r.name}</h3><p>${r.lead.split('.')[0]}.</p><span class="go">Open page →</span></a>`;
   }).join('\n      ');
 
   pages[key + '.html'] = {
     path: key + '.html', active:'services.html',
     title: s.name + ' — All In One Digital Agency',
     desc: s.lead.replace(/"/g,''),
-    jsonld: JSON.stringify({'@context':'https://schema.org','@type':'Service','name':s.name,'provider':{'@type':'ProfessionalService','name':'All In One Digital Agency','url':DOMAIN+'/','telephone':PHONE_RAW},'description':s.lead,'areaServed':'Worldwide','url':DOMAIN+'/'+key+'.html'}),
+    jsonld: JSON.stringify({'@context':'https://schema.org','@type':'Service','name':s.name,'provider':{'@type':'ProfessionalService','name':'All In One Digital Agency','url':DOMAIN+'/','telephone':PHONE_RAW},'description':s.lead,'areaServed':'Worldwide','url':DOMAIN+'/'+key}),
     body: `<section class="page-hero"><div class="wrap">
-    ${phCrumbs([`<a href="services.html">Services</a>`, s.nav])}
+    ${phCrumbs([`<a href="services">Services</a>`, s.nav])}
     <span class="badge${s.deep ? ' deep' : ''}">${s.badge}</span>
     <h1 style="margin-top:18px">${s.h1.replace(/\.$/,'')}<span class="o">.</span></h1>
     <p class="lead">${s.lead}</p>
-    <div class="ph-btns"><a class="btn btn-fire" href="contact.html">Get a Free Quote <span class="arr">→</span></a>${waBtn('Start on WhatsApp')}</div>
+    <div class="ph-btns"><a class="btn btn-fire" href="contact">Get a Free Quote <span class="arr">→</span></a>${waBtn('Start on WhatsApp')}</div>
     <div class="ph-chips">${s.chips.map(c => `<span>${c}</span>`).join('')}</div>
   </div></section>
 
@@ -1492,7 +1497,7 @@ ROUTE_ORDER.forEach((key, i) => {
       ${s.includes.map(inc => `<article class="detail-card reveal"><h3><span class="no">${inc.no}</span>${inc.t}</h3><ol>${inc.items.map(it => `<li>${it}</li>`).join('')}</ol></article>`).join('\n      ')}
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:34px">
-      <a class="btn btn-fire" href="contact.html">Request This Service <span class="arr">→</span></a>
+      <a class="btn btn-fire" href="contact">Request This Service <span class="arr">→</span></a>
       ${waBtn('Quote on WhatsApp')}
     </div>
   </div></section>
@@ -1517,7 +1522,7 @@ ROUTE_ORDER.forEach((key, i) => {
     <div class="faq-list">
       ${s.faqs.map(([q,a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('\n      ')}
     </div>
-    <p style="margin-top:26px"><a href="faq.html" style="font-weight:800;color:var(--orange-d)">See all frequently asked questions →</a></p>
+    <p style="margin-top:26px"><a href="faq" style="font-weight:800;color:var(--orange-d)">See all frequently asked questions →</a></p>
   </div></section>
 
   <section class="sec sec-tint" style="padding-top:64px"><div class="wrap">
@@ -1559,22 +1564,22 @@ pages['pricing.html'] = {
         <span class="p-tag">For new businesses</span><h3>Launch</h3><p class="fit">Get found, look credible, start generating enquiries.</p>
         <div class="amount">$<span data-m="490" data-q="441">490</span><small> /mo</small></div>
         <ul><li>Business website (up to 8 pages)</li><li>Foundational SEO + Google Business Profile</li><li>Local SEO setup</li><li>GA4 &amp; Search Console tracking</li><li>Monthly performance report</li><li>Email support</li></ul>
-        <a class="btn btn-dark" href="contact.html" style="justify-content:center">Start with Launch</a>
+        <a class="btn btn-dark" href="contact" style="justify-content:center">Start with Launch</a>
       </article>
       <article class="plan hot reveal">
         <span class="p-tag">★ Most popular</span><h3>Growth</h3><p class="fit">For businesses ready to turn search and ads into a pipeline.</p>
         <div class="amount">$<span data-m="990" data-q="891">990</span><small> /mo</small></div>
         <ul><li>Everything in Launch</li><li>Advanced SEO: technical, content &amp; links</li><li>PPC management (Google / Meta Ads)</li><li>4 content pieces / month</li><li>Social media management</li><li>Weekly reports + strategy call</li></ul>
-        <a class="btn btn-fire" href="contact.html" style="justify-content:center">Start with Growth</a>
+        <a class="btn btn-fire" href="contact" style="justify-content:center">Start with Growth</a>
       </article>
       <article class="plan reveal">
         <span class="p-tag">For market leaders</span><h3>Scale</h3><p class="fit">A full growth department — design, dev, media and data.</p>
         <div class="amount">$<span data-m="1990" data-q="1791">1,990</span><small> /mo</small></div>
         <ul><li>Everything in Growth</li><li>Dedicated strategist &amp; priority support</li><li>E-commerce / Shopify SEO</li><li>UI/UX &amp; conversion rate optimisation</li><li>Full branding &amp; design support</li><li>Live dashboard + bi-weekly calls</li></ul>
-        <a class="btn btn-dark" href="contact.html" style="justify-content:center">Start with Scale</a>
+        <a class="btn btn-dark" href="contact" style="justify-content:center">Start with Scale</a>
       </article>
     </div>
-    <p style="text-align:center;color:var(--muted);font-size:14.5px;margin-top:24px">Need only one service — a website, an audit, a campaign? <a href="contact.html" style="font-weight:800;color:var(--ink)">Ask for a one-off project quote →</a></p>
+    <p style="text-align:center;color:var(--muted);font-size:14.5px;margin-top:24px">Need only one service — a website, an audit, a campaign? <a href="contact" style="font-weight:800;color:var(--ink)">Ask for a one-off project quote →</a></p>
   </div></section>
 
   <section class="sec sec-tint"><div class="wrap">
@@ -1716,17 +1721,17 @@ pages['faq.html'] = {
 
   <section class="sec"><div class="wrap">
     <div class="faq-list">
-      <details class="faq"><summary>What services does All In One Digital Agency offer?</summary><p>We are a full-service agency: SEO (technical, local and e-commerce), web design and development, WordPress speed optimisation, UI/UX design, PPC and paid social advertising, social media and content marketing, branding and graphic design, GA4 analytics setup, and ongoing IT support — all from one team. Every service has its own <a href="services.html" style="font-weight:800;color:var(--orange-d)">dedicated page</a>.</p></details>
+      <details class="faq"><summary>What services does All In One Digital Agency offer?</summary><p>We are a full-service agency: SEO (technical, local and e-commerce), web design and development, WordPress speed optimisation, UI/UX design, PPC and paid social advertising, social media and content marketing, branding and graphic design, GA4 analytics setup, and ongoing IT support — all from one team. Every service has its own <a href="services" style="font-weight:800;color:var(--orange-d)">dedicated page</a>.</p></details>
       <details class="faq"><summary>How long does SEO take to show results?</summary><p>Technical fixes and speed gains can lift performance within weeks. Meaningful ranking and traffic growth typically builds over 2–3 months — one client saw a 150% increase in organic traffic in three months. We report weekly, so you see progress long before the big numbers land.</p></details>
       <details class="faq"><summary>Do you work with businesses outside Bangladesh?</summary><p>Yes. Our clients include companies in the US and other international markets across technology, healthcare, education, logistics, retail and professional services. Communication, reporting and delivery are fully remote and timezone-friendly.</p></details>
       <details class="faq"><summary>Can you redesign my existing website?</summary><p>Absolutely. We start with a detailed audit — design, speed, SEO and content — then rebuild or optimise what you have. Clients regularly see major load-time reductions and better Core Web Vitals after a redesign with our team.</p></details>
-      <details class="faq"><summary>How does pricing work?</summary><p>Choose a monthly growth plan (<a href="pricing.html" style="font-weight:800;color:var(--orange-d)">Launch, Growth or Scale</a>) or request a one-off project quote for a website, audit or campaign. Every engagement starts with a free audit, and your final quote is based on your goals and market — never a copy-paste template.</p></details>
+      <details class="faq"><summary>How does pricing work?</summary><p>Choose a monthly growth plan (<a href="pricing" style="font-weight:800;color:var(--orange-d)">Launch, Growth or Scale</a>) or request a one-off project quote for a website, audit or campaign. Every engagement starts with a free audit, and your final quote is based on your goals and market — never a copy-paste template.</p></details>
       <details class="faq"><summary>What do I get in the free audit?</summary><p>A detailed review of your website's SEO health, speed, design and tracking setup, with the exact issues we'd fix first and the growth opportunities we'd prioritise — whether you hire us or not.</p></details>
-      <details class="faq"><summary>How do we start working together?</summary><p>Send the project brief from the <a href="contact.html" style="font-weight:800;color:var(--orange-d)">contact page</a> or message us on WhatsApp. We reply within 1 business day, deliver the free audit, then agree the plan, timeline and quote before any work begins.</p></details>
+      <details class="faq"><summary>How do we start working together?</summary><p>Send the project brief from the <a href="contact" style="font-weight:800;color:var(--orange-d)">contact page</a> or message us on WhatsApp. We reply within 1 business day, deliver the free audit, then agree the plan, timeline and quote before any work begins.</p></details>
       <details class="faq"><summary>Do you offer one-off projects, or only monthly plans?</summary><p>Both. Websites, audits, GA4 setups, ad rebuilds and brand kits work as fixed-scope projects. Ongoing growth works best as a monthly plan. We will always recommend the smallest option that hits your goal.</p></details>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px">
-      <a class="btn btn-fire" href="growth-check.html">Run the Free Growth Check →</a>
+      <a class="btn btn-fire" href="growth-check">Run the Free Growth Check →</a>
       ${waBtn('Ask on WhatsApp')}
     </div>
   </div></section>
@@ -1756,7 +1761,7 @@ pages['growth-check.html'] = {
         <div class="score-bar"><i id="scoreBar"></i></div>
         <p id="scoreMsg">Tick the items on the left to see where your digital presence stands today.</p>
         <p class="rec" id="scoreRec"></p>
-        <a class="btn btn-fire" href="contact.html" style="margin-top:10px;width:100%;justify-content:center">Fix My Gaps — Free Audit <span class="arr">→</span></a>
+        <a class="btn btn-fire" href="contact" style="margin-top:10px;width:100%;justify-content:center">Fix My Gaps — Free Audit <span class="arr">→</span></a>
       </aside>
     </div>
   </div></section>
@@ -1843,8 +1848,8 @@ pages['404.html'] = {
     <h1 style="font-size:clamp(24px,4vw,40px);margin-top:12px">This page didn't rank — or never existed<span style="color:var(--orange)">.</span></h1>
     <p style="color:var(--ink2);margin-top:14px;max-width:440px">The link is broken or the page moved. Everything important lives one click away:</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px">
-      <a class="btn btn-fire" href="index.html">Back to Home <span class="arr">→</span></a>
-      <a class="btn btn-ghost" href="services.html">Browse Services →</a>
+      <a class="btn btn-fire" href="./">Back to Home <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="services">Browse Services →</a>
       ${waBtn('WhatsApp Us')}
     </div>
   </div>`,
@@ -1870,7 +1875,7 @@ const routePages = Object.entries(pages).filter(([f,o]) => !o.norobots && f !== 
 const today = new Date().toISOString().slice(0,10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routePages.map(([f,o]) => `  <url><loc>${DOMAIN}/${o.path}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${o.path === '' ? '1.0' : '0.8'}</priority></url>`).join('\n')}
+${routePages.map(([f,o]) => `  <url><loc>${DOMAIN}/${String(o.path).replace(/\.html$/,'')}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${o.path === '' ? '1.0' : '0.8'}</priority></url>`).join('\n')}
 </urlset>
 `;
 writeFileSync('sitemap.xml', sitemap);
